@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+venv/
+.venv/
+env/
+
+# Data & Vector Store Logs
+data/
+*.chroma
+*.log
+
+# Node / React
+node_modules/
+dist/
+.vite/
+
+# Environment Variables
+.env
+!.env.example
+
+# IDE & OS
+.DS_Store
+.vscode/
+.idea/

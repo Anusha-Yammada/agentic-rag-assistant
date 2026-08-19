@@ -1,0 +1,9 @@
+from fastapi import APIRouter
+from app.api.v1.endpoints import health, documents, chat, evaluation
+
+api_router = APIRouter()
+
+api_router.include_router(health.router, tags=["Health"])
+api_router.include_router(documents.router, prefix="/documents", tags=["Documents"])
+api_router.include_router(chat.router, prefix="/chat", tags=["Agent Chat"])
+api_router.include_router(evaluation.router, prefix="/evaluation", tags=["Evaluation Metrics"])
