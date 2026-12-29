@@ -22,6 +22,7 @@ export interface ChatMessage {
   sources?: DocumentChunkSource[];
   execution_steps?: ExecutionStep[];
   latency_ms?: number;
+  model?: string;
 }
 
 export interface IndexedDocument {

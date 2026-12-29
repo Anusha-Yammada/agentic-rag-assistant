@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, ExternalLink, Database, ShieldCheck } from 'lucide-react';
+import { X, Database } from 'lucide-react';
 import { DocumentChunkSource } from '../../types';
 
 interface SourceDrawerProps {
@@ -29,7 +29,7 @@ export const SourceDrawer: React.FC<SourceDrawerProps> = ({ sources, isOpen, onC
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px', borderBottom: '1px solid var(--border-color)', paddingBottom: '12px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <Database size={20} color="var(--primary)" />
-          <h2 style={{ fontSize: '1.1rem', fontWeight: 600 }}>Retrieved Vector Sources</h2>
+          <h2 style={{ fontSize: '1.1rem', fontWeight: 600 }}>Retrieved Sources</h2>
         </div>
         <button onClick={onClose} style={{ background: 'transparent', color: 'var(--text-muted)', padding: '4px' }}>
           <X size={20} />
@@ -60,7 +60,7 @@ export const SourceDrawer: React.FC<SourceDrawerProps> = ({ sources, isOpen, onC
                   color: '#10b981',
                   fontWeight: 600
                 }}>
-                  {(src.score * 100).toFixed(1)}% Match
+                  similarity {src.score.toFixed(2)}
                 </span>
               </div>
 
@@ -71,7 +71,7 @@ export const SourceDrawer: React.FC<SourceDrawerProps> = ({ sources, isOpen, onC
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-dim)' }}>
                 <span>ID: {src.id}</span>
                 <span style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <ShieldCheck size={12} color="#10b981" /> Verified Chunk
+                  {src.metadata?.filename}
                 </span>
               </div>
             </div>

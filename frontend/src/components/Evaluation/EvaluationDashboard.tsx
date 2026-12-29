@@ -24,7 +24,7 @@ export const EvaluationDashboard: React.FC = () => {
       
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <h2 style={{ fontSize: '1.2rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <Activity size={22} color="var(--primary)" /> LLM & RAG Evaluation Metrics
+          <Activity size={22} color="var(--primary)" /> Agent Run Metrics
         </h2>
         <button onClick={fetchMetrics} style={{ background: 'rgba(255,255,255,0.06)', color: '#fff', padding: '8px 14px', borderRadius: '8px', display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.85rem' }}>
           <RefreshCw size={14} /> Refresh Logs
@@ -47,11 +47,11 @@ export const EvaluationDashboard: React.FC = () => {
         </div>
 
         <div className="glass-panel" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Avg Retrieval Precision</span>
+          <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>Avg Retrieval Similarity</span>
           <span style={{ fontSize: '1.8rem', fontWeight: 700, color: '#10b981' }}>
-            {((metrics?.avg_retrieval_score || 0) * 100).toFixed(1)}%
+            {(metrics?.avg_retrieval_score || 0).toFixed(2)}
           </span>
-          <span style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>Cosine vector confidence</span>
+          <span style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>Mean cosine similarity, not accuracy</span>
         </div>
 
         <div className="glass-panel" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -102,7 +102,7 @@ export const EvaluationDashboard: React.FC = () => {
                     <th style={{ padding: '8px' }}>Query</th>
                     <th style={{ padding: '8px' }}>Latency</th>
                     <th style={{ padding: '8px' }}>Tools Called</th>
-                    <th style={{ padding: '8px' }}>Retrieval Score</th>
+                    <th style={{ padding: '8px' }}>Similarity</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -115,7 +115,7 @@ export const EvaluationDashboard: React.FC = () => {
                         {log.tools_called.join(', ') || 'Direct'}
                       </td>
                       <td style={{ padding: '8px', color: '#10b981', fontWeight: 600 }}>
-                        {(log.avg_retrieval_score * 100).toFixed(1)}%
+                        {log.avg_retrieval_score.toFixed(2)}
                       </td>
                     </tr>
                   ))}

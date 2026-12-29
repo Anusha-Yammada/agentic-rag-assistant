@@ -1,9 +1,0 @@
-{
-  "service": "Enterprise Cloud Support SLA",
-  "version": "2026.1",
-  "commitments": {
-    "guaranteed_uptime": "99.95%",
-    "support_channels": ["24/7 Phone", "Dedicated Slack Channel", "Ticketing Portal"],
-    "refund_policy": "Customers experiencing downtime exceeding 0.05% in a billing cycle receive a 15% service credit."
-  }
-}

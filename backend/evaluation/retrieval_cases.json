@@ -1,0 +1,132 @@
+[
+  {
+    "question": "How much do I pay if I don't show up?",
+    "file": "appointments_and_cancellations.md",
+    "must_contain": "$40"
+  },
+  {
+    "question": "Can I move my visit to another day for free?",
+    "file": "appointments_and_cancellations.md",
+    "must_contain": "24 hours before"
+  },
+  {
+    "question": "What happens if someone gets here 20 minutes after their start time?",
+    "file": "appointments_and_cancellations.md",
+    "must_contain": "15 minutes late"
+  },
+  {
+    "question": "How long is a first visit?",
+    "file": "appointments_and_cancellations.md",
+    "must_contain": "40 minutes"
+  },
+  {
+    "question": "Can I do a video call for chest pain?",
+    "file": "telehealth_visits.md",
+    "must_contain": "Chest pain"
+  },
+  {
+    "question": "What internet speed is needed for a video visit?",
+    "file": "telehealth_visits.md",
+    "must_contain": "3 Mbps"
+  },
+  {
+    "question": "How early can a patient join the video visit?",
+    "file": "telehealth_visits.md",
+    "must_contain": "10 minutes before"
+  },
+  {
+    "question": "How long do you keep audio recordings?",
+    "file": "telehealth_visits.md",
+    "must_contain": "30 days"
+  },
+  {
+    "question": "How long does a prescription refill take?",
+    "file": "medication_refills.md",
+    "must_contain": "2 business days"
+  },
+  {
+    "question": "Can I get a refill if I haven't been seen in two years?",
+    "file": "medication_refills.md",
+    "must_contain": "12 months"
+  },
+  {
+    "question": "How often must I see the prescriber for controlled substances?",
+    "file": "medication_refills.md",
+    "must_contain": "90 days"
+  },
+  {
+    "question": "How do I switch to a different pharmacy?",
+    "file": "medication_refills.md",
+    "must_contain": "preferred pharmacy"
+  },
+  {
+    "question": "When does a referral expire?",
+    "file": "referrals_and_prior_authorization.md",
+    "must_contain": "6 months"
+  },
+  {
+    "question": "Does an MRI need insurance approval first?",
+    "file": "referrals_and_prior_authorization.md",
+    "must_contain": "MRI"
+  },
+  {
+    "question": "What can the doctor do after the insurer says no?",
+    "file": "referrals_and_prior_authorization.md",
+    "must_contain": "peer-to-peer"
+  },
+  {
+    "question": "How fast are urgent referrals sent?",
+    "file": "referrals_and_prior_authorization.md",
+    "must_contain": "same day"
+  },
+  {
+    "question": "How do I get a copy of my chart?",
+    "file": "records_and_privacy.md",
+    "must_contain": "15 days"
+  },
+  {
+    "question": "Can my husband see my medical information?",
+    "file": "records_and_privacy.md",
+    "must_contain": "signed a release"
+  },
+  {
+    "question": "There is a mistake in my record, how do I fix it?",
+    "file": "records_and_privacy.md",
+    "must_contain": "correction"
+  },
+  {
+    "question": "Who checks which staff opened a patient record?",
+    "file": "records_and_privacy.md",
+    "must_contain": "privacy officer"
+  },
+  {
+    "question": "What is the capital of France?",
+    "file": null,
+    "must_contain": null
+  },
+  {
+    "question": "How do I bake sourdough bread?",
+    "file": null,
+    "must_contain": null
+  },
+  {
+    "question": "Who won the 2022 World Cup?",
+    "file": null,
+    "must_contain": null
+  },
+  {
+    "question": "What is the stock price of Apple?",
+    "file": null,
+    "must_contain": null
+  },
+  {
+    "question": "How do I change a car tire?",
+    "file": null,
+    "must_contain": null
+  },
+  {
+    "question": "Does the clinic have free parking?",
+    "file": null,
+    "must_contain": null
+  }
+]

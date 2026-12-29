@@ -1,28 +1,27 @@
-import os
-from pydantic_settings import BaseSettings
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
 
 class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
     PROJECT_NAME: str = "Agentic AI RAG Assistant"
     ENVIRONMENT: str = "development"
     PORT: int = 8000
     HOST: str = "0.0.0.0"
 
-    # LLM Settings
-    LLM_PROVIDER: str = "synthetic"  # synthetic | openai | ollama
+    # offline (rule-based, no API key) | openai | azure_openai
+    LLM_PROVIDER: str = "offline"
     OPENAI_API_KEY: str = ""
     OPENAI_MODEL: str = "gpt-4o-mini"
-    OLLAMA_BASE_URL: str = "http://localhost:11434"
+    AZURE_OPENAI_ENDPOINT: str = ""
+    AZURE_OPENAI_API_KEY: str = ""
+    AZURE_OPENAI_DEPLOYMENT: str = ""
+    AZURE_OPENAI_API_VERSION: str = "2024-10-21"
 
-    # Vector DB
-    VECTOR_STORE_DIR: str = "./data/chroma_db"
-    COLLECTION_NAME: str = "portfolio_documents"
+    # Passages below this cosine similarity are dropped, so off-topic questions get no context.
+    MIN_SIMILARITY: float = 0.3
 
-    # Metrics
-    ENABLE_EVALUATION_LOGS: bool = True
     METRICS_LOG_FILE: str = "./data/eval_metrics.json"
 
-    class Config:
-        env_file = ".env"
-        extra = "ignore"
 
 settings = Settings()

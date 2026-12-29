@@ -8,7 +8,7 @@ export const api = {
     return res.json();
   },
 
-  async sendChatMessage(query: string, sessionId: string = 'default_session') {
+  async sendChatMessage(query: string, sessionId: string) {
     const res = await fetch(`${API_BASE}/chat`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -36,11 +36,11 @@ export const api = {
     return res.json();
   },
 
-  async uploadRawText(filename: string, content: string, mimeType: string = 'text/plain') {
-    const res = await fetch(`${API_BASE}/documents/upload`, {
+  async uploadRawText(filename: string, content: string) {
+    const res = await fetch(`${API_BASE}/documents/text`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ raw_document: { filename, content, mime_type: mimeType } })
+      body: JSON.stringify({ filename, content })
     });
     if (!res.ok) throw new Error('Raw document upload failed');
     return res.json();

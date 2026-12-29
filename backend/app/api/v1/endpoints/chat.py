@@ -1,13 +1,17 @@
+from typing import Any, Dict, List
+
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
-from typing import List, Dict, Any, Optional
-from app.agent.graph import agent_orchestrator
+
+from app.agent.graph import agent_runner
 
 router = APIRouter()
 
+
 class ChatRequest(BaseModel):
     query: str
-    session_id: Optional[str] = "default_session"
+    session_id: str
+
 
 class ChatResponse(BaseModel):
     query: str
@@ -16,22 +20,25 @@ class ChatResponse(BaseModel):
     sources: List[Dict[str, Any]]
     execution_steps: List[Dict[str, Any]]
     latency_ms: float
-    status: str
+    model: str
+
 
 @router.post("", response_model=ChatResponse)
-def chat_with_agent(payload: ChatRequest):
-    """Processes query through LangGraph state orchestrator."""
+async def chat_with_agent(payload: ChatRequest):
+    """Run one conversation turn through the LangGraph agent."""
     if not payload.query.strip():
         raise HTTPException(status_code=400, detail="Query string cannot be empty.")
 
-    result_state = agent_orchestrator.run(query=payload.query, session_id=payload.session_id)
+    result = await agent_runner.run(payload.query, payload.session_id)
+    if result["error"]:
+        raise HTTPException(status_code=502, detail="The agent could not complete this request.")
 
     return ChatResponse(
         query=payload.query,
         session_id=payload.session_id,
-        final_answer=result_state.get("final_answer") or "No answer generated.",
-        sources=result_state.get("retrieved_sources", []),
-        execution_steps=result_state.get("execution_steps", []),
-        latency_ms=result_state.get("latency_ms", 0.0),
-        status="success" if not result_state.get("error") else "error"
+        final_answer=result["final_answer"],
+        sources=result["retrieved_sources"],
+        execution_steps=result["execution_steps"],
+        latency_ms=result["latency_ms"],
+        model=agent_runner.model_name,
     )

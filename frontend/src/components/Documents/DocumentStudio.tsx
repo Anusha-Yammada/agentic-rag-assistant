@@ -77,10 +77,10 @@ export const DocumentStudio: React.FC = () => {
         {/* File Upload Box */}
         <div className="glass-panel" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <h2 style={{ fontSize: '1.1rem', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Upload size={20} color="var(--primary)" /> Drag & Drop File Upload
+            <Upload size={20} color="var(--primary)" /> File Upload
           </h2>
           <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
-            Upload synthetic PDF, TXT, MD, or JSON documents. They will be processed by LangChain text splitters and embedded into vector storage.
+            Upload UTF-8 text files. They are split with LangChain text splitters and embedded into Chroma.
           </p>
 
           <label style={{
@@ -97,8 +97,8 @@ export const DocumentStudio: React.FC = () => {
           }}>
             <Upload size={36} color="var(--accent-cyan)" />
             <span style={{ fontSize: '0.9rem', fontWeight: 500 }}>Select document to index</span>
-            <span style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>Supported formats: .txt, .md, .json, .pdf</span>
-            <input type="file" onChange={handleFileUpload} accept=".txt,.md,.json,.pdf" style={{ display: 'none' }} />
+            <span style={{ fontSize: '0.75rem', color: 'var(--text-dim)' }}>Supported formats: .txt, .md, .json</span>
+            <input type="file" onChange={handleFileUpload} accept=".txt,.md,.json" style={{ display: 'none' }} />
           </label>
         </div>
 

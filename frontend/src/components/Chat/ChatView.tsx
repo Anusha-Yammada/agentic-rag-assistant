@@ -4,6 +4,8 @@ import { ChatMessage, DocumentChunkSource } from '../../types';
 import { api } from '../../services/api';
 import { SourceDrawer } from './SourceDrawer';
 
+const SESSION_ID = crypto.randomUUID();
+
 export const ChatView: React.FC = () => {
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(false);
@@ -11,7 +13,7 @@ export const ChatView: React.FC = () => {
     {
       id: 'welcome',
       role: 'assistant',
-      content: 'Hello! I am your Agentic AI RAG Assistant orchestrating dynamic tool selection and vector retrieval via LangGraph. Ask me anything about your uploaded knowledge base documents or enterprise system status!',
+      content: 'Ask about clinic policies or open appointment slots. All documents and schedules here are synthetic.',
       timestamp: new Date().toLocaleTimeString()
     }
   ]);
@@ -36,7 +38,7 @@ export const ChatView: React.FC = () => {
     setLoading(true);
 
     try {
-      const response = await api.sendChatMessage(currentQuery);
+      const response = await api.sendChatMessage(currentQuery, SESSION_ID);
       
       const assistantMsg: ChatMessage = {
         id: (Date.now() + 1).toString(),
@@ -45,7 +47,8 @@ export const ChatView: React.FC = () => {
         timestamp: new Date().toLocaleTimeString(),
         sources: response.sources,
         execution_steps: response.execution_steps,
-        latency_ms: response.latency_ms
+        latency_ms: response.latency_ms,
+        model: response.model
       };
 
       setMessages(prev => [...prev, assistantMsg]);
@@ -101,7 +104,7 @@ export const ChatView: React.FC = () => {
                 {msg.execution_steps && msg.execution_steps.length > 0 && (
                   <div style={{ background: 'rgba(0,0,0,0.3)', padding: '10px 14px', borderRadius: '8px', border: '1px solid var(--border-color)' }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.75rem', color: 'var(--accent-amber)', fontWeight: 600, marginBottom: '6px' }}>
-                      <Cpu size={14} /> LangGraph Execution Trace ({msg.latency_ms} ms)
+                      <Cpu size={14} /> LangGraph trace: {msg.latency_ms} ms, model: {msg.model}
                     </div>
                     <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
                       {msg.execution_steps.map((step, idx) => (
@@ -131,7 +134,7 @@ export const ChatView: React.FC = () => {
                         fontWeight: 600
                       }}
                     >
-                      <BookOpen size={14} /> View {msg.sources.length} Cited Vector Source{msg.sources.length > 1 ? 's' : ''}
+                      <BookOpen size={14} /> View {msg.sources.length} Retrieved Source{msg.sources.length > 1 ? 's' : ''}
                     </button>
                   </div>
                 )}
@@ -152,7 +155,7 @@ export const ChatView: React.FC = () => {
               <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'var(--primary-glow)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                 <Cpu size={20} className="animate-spin" color="var(--primary)" />
               </div>
-              <span>LangGraph agent evaluating router node & retrieving context...</span>
+              <span>Agent is working...</span>
             </div>
           )}
         </div>
@@ -163,7 +166,7 @@ export const ChatView: React.FC = () => {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Ask a question (e.g., 'What is our encryption policy?' or 'Check auth service system status')..."
+            placeholder="Try: 'How long does a refill take?' or 'Any open cardiology slots on Monday?'"
             style={{
               flex: 1,
               background: 'rgba(255,255,255,0.05)',

@@ -1,30 +1,47 @@
+import pytest
 from fastapi.testclient import TestClient
+
 from app.main import app
 
-client = TestClient(app)
 
-def test_health_endpoint():
-    response = client.get("/api/v1/health")
-    assert response.status_code == 200
-    assert response.json()["status"] == "healthy"
+@pytest.fixture(scope="module")
+def client():
+    with TestClient(app) as c:  # the context manager runs startup, which loads the sample docs
+        yield c
 
-def test_chat_endpoint():
-    response = client.post(
-        "/api/v1/chat",
-        json={"query": "What is our customer SLA uptime guarantee?", "session_id": "test_api_session"}
-    )
-    assert response.status_code == 200
-    data = response.json()
-    assert "final_answer" in data
-    assert "sources" in data
-    assert "execution_steps" in data
 
-def test_list_documents_endpoint():
-    response = client.get("/api/v1/documents")
-    assert response.status_code == 200
-    assert "documents" in response.json()
+def test_health(client):
+    body = client.get("/api/v1/health").json()
+    assert body["status"] == "healthy" and body["llm_provider"] == "offline"
 
-def test_evaluation_metrics_endpoint():
-    response = client.get("/api/v1/evaluation/metrics")
+
+def test_chat_returns_answer_sources_and_trace(client):
+    response = client.post("/api/v1/chat", json={"query": "How long does a refill request take?", "session_id": "api"})
     assert response.status_code == 200
-    assert "total_queries" in response.json()
+    body = response.json()
+    assert "2 business days" in body["final_answer"]
+    assert body["sources"][0]["metadata"]["filename"] == "medication_refills.md"
+    assert body["model"] == "offline-rules"
+
+
+def test_empty_query_is_rejected(client):
+    assert client.post("/api/v1/chat", json={"query": "  ", "session_id": "api"}).status_code == 400
+
+
+def test_document_lifecycle(client):
+    added = client.post("/api/v1/documents/text", json={"filename": "parking.txt", "content": "Visitor parking is free in Lot B."}).json()
+    answer = client.post("/api/v1/chat", json={"query": "Where is visitor parking?", "session_id": "api"}).json()
+    assert "Lot B" in answer["final_answer"]
+    assert client.delete(f"/api/v1/documents/{added['document_id']}").status_code == 200
+    assert client.delete(f"/api/v1/documents/{added['document_id']}").status_code == 404
+
+
+def test_file_upload(client):
+    ok = client.post("/api/v1/documents/upload", files={"file": ("note.md", b"# Note\nHello", "text/markdown")})
+    assert ok.status_code == 200
+    client.delete(f"/api/v1/documents/{ok.json()['document_id']}")
+    assert client.post("/api/v1/documents/upload", files={"file": ("a.pdf", b"%PDF\xff\xfe", "application/pdf")}).status_code == 415
+
+
+def test_metrics(client):
+    assert client.get("/api/v1/evaluation/metrics").json()["total_queries"] > 0

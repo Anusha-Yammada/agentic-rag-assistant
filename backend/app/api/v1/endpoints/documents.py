@@ -1,55 +1,46 @@
-from fastapi import APIRouter, UploadFile, File, Form, HTTPException
+from fastapi import APIRouter, File, HTTPException, UploadFile
 from pydantic import BaseModel
-from typing import List, Optional
-from app.services.ingestion import ingestion_service
+
 from app.db.vector_store import vector_store
+from app.services.ingestion import ingestion_service
 
 router = APIRouter()
 
-class DirectIngestRequest(BaseModel):
+
+class TextDocument(BaseModel):
     filename: str
     content: str
-    mime_type: Optional[str] = "text/plain"
+
+
+def _ingest(filename: str, content: str, mime_type: str = "text/plain"):
+    if not content.strip():
+        raise HTTPException(status_code=400, detail="Document is empty.")
+    return ingestion_service.ingest_document(filename, content, mime_type)
+
 
 @router.post("/upload")
-async def upload_document(
-    file: Optional[UploadFile] = File(None),
-    raw_document: Optional[DirectIngestRequest] = None
-):
-    """Uploads document via file form upload or JSON payload and indexes vector chunks."""
-    if file:
-        content_bytes = await file.read()
-        try:
-            content_str = content_bytes.decode("utf-8")
-        except UnicodeDecodeError:
-            content_str = content_bytes.decode("latin-1", errors="ignore")
-        
-        result = ingestion_service.ingest_document(
-            filename=file.filename or "uploaded_doc.txt",
-            content=content_str,
-            mime_type=file.content_type or "text/plain"
-        )
-        return result
+def upload_document(file: UploadFile = File(...)):
+    """Index an uploaded UTF-8 text, Markdown or JSON file."""
+    try:
+        content = file.file.read().decode("utf-8")
+    except UnicodeDecodeError:
+        raise HTTPException(status_code=415, detail="Only UTF-8 text files (.txt, .md, .json) are supported.")
+    return _ingest(file.filename or "uploaded_doc.txt", content, file.content_type or "text/plain")
 
-    elif raw_document:
-        result = ingestion_service.ingest_document(
-            filename=raw_document.filename,
-            content=raw_document.content,
-            mime_type=raw_document.mime_type
-        )
-        return result
 
-    raise HTTPException(status_code=400, detail="Provide either a file upload or JSON raw_document payload.")
+@router.post("/text")
+def add_text_document(document: TextDocument):
+    """Index pasted text."""
+    return _ingest(document.filename, document.content)
+
 
 @router.get("")
 def list_documents():
-    """Lists indexed documents and stats."""
     return {"documents": vector_store.list_indexed_documents()}
+
 
 @router.delete("/{document_id}")
 def delete_document(document_id: str):
-    """Deletes document chunks from vector index."""
-    success = vector_store.delete_document(document_id)
-    if not success:
+    if not vector_store.delete_document(document_id):
         raise HTTPException(status_code=404, detail=f"Document {document_id} not found.")
     return {"status": "success", "deleted_document_id": document_id}
